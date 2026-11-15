@@ -25,8 +25,9 @@ const Footer = () => {
 
         <div className={styles.footerColumn}>
           <h3 className={styles.footerColumnTitle}>Contact</h3>
-          <a href="mailto:contact@mediconnect.fr" className={styles.footerLink}>contact@mediconnect.fr</a>
-          <a href="tel:+212500000000" className={styles.footerLink}>+212 5 00 00 00 00</a>
+          <a href="mailto:contact@medi-connect.info" className={styles.footerLink}>contact@medi-connect.info</a>
+          <a href="tel:+2250789864292" className={styles.footerLink}>+225 07 89 86 42 92</a>
+          <a href="tel:+33762952302" className={styles.footerLink}>+33 7 62 95 23 02</a>
           <Link to="/contact" className={styles.footerLink}>Nous contacter</Link>
         </div>
       </div>

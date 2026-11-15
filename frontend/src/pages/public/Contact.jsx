@@ -22,8 +22,8 @@ export default function Contact() {
                 <Mail className={styles.cardIcon} />
               </div>
               <h3 className={styles.cardTitle}>Email</h3>
-              <a href="mailto:contact@mediconnect.fr" className={styles.contactLink}>
-                contact@mediconnect.fr
+              <a href="mailto:contact@medi-connect.info" className={styles.contactLink}>
+                contact@medi-connect.info
               </a>
             </div>
 
@@ -32,9 +32,18 @@ export default function Contact() {
                 <Phone className={styles.cardIcon} />
               </div>
               <h3 className={styles.cardTitle}>Téléphone</h3>
-              <a href="tel:+212500000000" className={styles.contactLink}>
-                +212 5 00 00 00 00
-              </a>
+              <p className={styles.cardText}>
+                Côte d’Ivoire :{" "}
+                <a href="tel:+2250789864292" className={styles.contactLink}>
+                  +225 07 89 86 42 92
+                </a>
+              </p>
+              <p className={styles.cardText}>
+                France :{" "}
+                <a href="tel:+33762952302" className={styles.contactLink}>
+                  +33 7 62 95 23 02
+                </a>
+              </p>
             </div>
 
             <div className={styles.contactCard}>

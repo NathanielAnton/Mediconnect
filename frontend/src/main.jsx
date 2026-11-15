@@ -36,6 +36,7 @@ import UtilisateursSuperAdmin from "./pages/superadmin/utilisateurs/Utilisateurs
 import RolesSuperAdmin from "./pages/superadmin/roles/RolesSuperAdmin";
 import InactiviteSuperAdmin from "./pages/superadmin/inactivite/InactiviteSuperAdmin";
 import EtablissementsSuperAdmin from "./pages/superadmin/etablissements/EtablissementsSuperAdmin";
+import ImportEtablissementsSuperAdmin from "./pages/superadmin/etablissements/import/ImportEtablissementsSuperAdmin";
 import AntecedentsSuperAdmin from "./pages/superadmin/antecedents/AntecedentsSuperAdmin";
 import SpecialitesSuperAdmin from "./pages/superadmin/specialites/SpecialitesSuperAdmin";
 import RendezVousSuperAdmin from "./pages/superadmin/rendez-vous/RendezVousSuperAdmin";
@@ -139,6 +140,7 @@ http://localhost:5173/super-admin/etablissements        <Route path="/directeur/
           <Route path="/super-admin/roles" element={<RolesSuperAdmin />} />
           <Route path="/super-admin/inactivite" element={<InactiviteSuperAdmin />} />
           <Route path="/super-admin/etablissements" element={<EtablissementsSuperAdmin />} />
+          <Route path="/super-admin/etablissements/import" element={<ImportEtablissementsSuperAdmin />} />
           <Route path="/super-admin/antecedents" element={<AntecedentsSuperAdmin />} />
           <Route path="/super-admin/specialites" element={<SpecialitesSuperAdmin />} />
           <Route path="/super-admin/rendez-vous" element={<RendezVousSuperAdmin />} />

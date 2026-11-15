@@ -6,6 +6,7 @@ import EtablissementsDataTable from "./tables/EtablissementsDataTable";
 import HopitalMedecinsModal from "./modals/HopitalMedecinsModal";
 import PersonnelEtablissementModal from "./modals/PersonnelEtablissementModal";
 import styles from "../dashboard/DashboardSuperAdmin.module.css";
+import pagesStyles from "../SuperAdminPages.module.css";
 
 const EtablissementsSuperAdmin = () => {
   const navigate = useNavigate();
@@ -46,6 +47,13 @@ const EtablissementsSuperAdmin = () => {
     <div className={styles.container}>
       <div className={styles.header}>
         <h1>🏥 Établissements</h1>
+        <button
+          type="button"
+          className={pagesStyles.primaryButton}
+          onClick={() => navigate("/super-admin/etablissements/import")}
+        >
+          Import
+        </button>
       </div>
 
       <div className={styles.section}>

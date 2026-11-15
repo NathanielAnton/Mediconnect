@@ -23,6 +23,12 @@ export const superAdminApi = {
 
   listActeurs: () => api.get(`${root}/acteurs`).then((res) => res.data),
 
+  getImportEtablissementsRegles: () => api.get(`${root}/etablissements/import/regles`).then((res) => res.data),
+  analyserImportEtablissements: (payload) =>
+    api.post(`${root}/etablissements/import/analyser`, payload).then((res) => res.data),
+  // En cas de refus, l'erreur (422) porte response.data.rapport
+  importerEtablissements: (payload) => api.post(`${root}/etablissements/import`, payload).then((res) => res.data),
+
   listHopitaux: () => api.get(`${root}/hopitaux`).then((res) => res.data.hopitaux),
   listEtablissementPersonnel: (hopitalId) =>
     api.get(`${root}/etablissements/${hopitalId}/personnel`).then((res) => res.data.personnel),

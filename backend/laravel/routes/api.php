@@ -51,6 +51,7 @@ use App\Http\Controllers\SuperAdmin\UserController as SuperAdminUserController;
 use App\Http\Controllers\SuperAdmin\RoleController as SuperAdminRoleController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\HopitalController as SuperAdminHopitalController;
+use App\Http\Controllers\SuperAdmin\HopitalImportController as SuperAdminHopitalImportController;
 use App\Http\Controllers\SuperAdmin\UserCreationController as SuperAdminUserCreationController;
 use App\Http\Controllers\SuperAdmin\AntecedentOptionController as SuperAdminAntecedentOptionController;
 use App\Http\Controllers\SuperAdmin\SpecialiteController as SuperAdminSpecialiteController;
@@ -496,6 +497,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::get('/{id}/personnel', [SuperAdminHopitalController::class, 'personnel']);
             Route::get('/{id}/medecins', [SuperAdminHopitalController::class, 'medecins']);
             Route::put('/{id}/medecins/unhide-all', [SuperAdminHopitalController::class, 'unhideAllMedecins']);
+
+            Route::get('/import/regles', [SuperAdminHopitalImportController::class, 'regles']);
+            Route::post('/import/analyser', [SuperAdminHopitalImportController::class, 'analyser']);
+            Route::post('/import', [SuperAdminHopitalImportController::class, 'store']);
         });
 
         // Référentiels : antécédents et spécialités

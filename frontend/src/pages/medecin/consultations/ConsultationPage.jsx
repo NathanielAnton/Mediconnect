@@ -37,6 +37,7 @@ const ConsultationPage = () => {
   const [conflitId, setConflitId] = useState(null);
   const [abandonOuvert, setAbandonOuvert] = useState(false);
   const [confirmTerminer, setConfirmTerminer] = useState(false);
+  const [terminaison, setTerminaison] = useState(false);
   const [apercu, setApercu] = useState(null);
 
   const chargerConsultation = useCallback(async () => {
@@ -51,13 +52,13 @@ const ConsultationPage = () => {
       .finally(() => setChargement(false));
   }, [chargerConsultation]);
 
-  const executer = async (action, messageSucces) => {
+  const executer = async (action, messageSucces, { recharger = true } = {}) => {
     setOccupe(true);
     setConflitId(null);
     try {
       await action();
       if (messageSucces) toast.success(messageSucces);
-      await chargerConsultation();
+      if (recharger) await chargerConsultation();
       return true;
     } catch (error) {
       const { message, consultationId } = extraireErreur(error);
@@ -124,13 +125,18 @@ const ConsultationPage = () => {
 
   const terminer = async () => {
     setConfirmTerminer(false);
+    setTerminaison(true);
     setOccupe(true);
-    const echecs = await archiverDocumentsConsultation(c);
-    const ok = await executer(() => consultationApi.terminer(c.id), "Consultation terminée");
-    if (echecs.length > 0) {
-      toast.warning(`Archivage impossible : ${echecs.join(", ")}. Vous pouvez les générer depuis Modèles de documents.`);
+    try {
+      const echecs = await archiverDocumentsConsultation(c);
+      const ok = await executer(() => consultationApi.terminer(c.id), "Consultation terminée", { recharger: false });
+      if (echecs.length > 0) {
+        toast.warning(`Archivage impossible : ${echecs.join(", ")}. Vous pouvez les générer depuis Modèles de documents.`);
+      }
+      if (ok) navigate("/dashboard");
+    } finally {
+      setTerminaison(false);
     }
-    if (ok) navigate("/dashboard");
   };
 
   return (
@@ -171,11 +177,13 @@ const ConsultationPage = () => {
                 </button>
                 <button
                   type="button"
-                  className={`${styles.button} ${styles.success}`}
+                  className={`${styles.button} ${styles.success} ${terminaison ? styles.chargement : ""}`}
                   onClick={() => setConfirmTerminer(true)}
                   disabled={occupe || !peutTerminer}
+                  aria-busy={terminaison}
                   title={peutTerminer ? "" : "Indiquez pour l'ordonnance et la facture si elles seront établies ou non"}
                 >
+                  {terminaison && <span className={styles.spinner} aria-hidden="true" />}
                   Terminer la consultation
                 </button>
               </>

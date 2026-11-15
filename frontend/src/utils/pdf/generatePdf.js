@@ -8,6 +8,9 @@ const hexToRgb = (hex = "#000000") => {
 
 const getValue = (path, data) => path.split(".").reduce((acc, key) => acc?.[key], data);
 
+// Polices standard pdf-lib : WinAnsi seulement, donc pas d'espace fine insécable (U+202F) d'Intl.
+const normaliserEspaces = (valeur) => String(valeur ?? "").replace(/\p{Zs}/gu, " ");
+
 const resolveText = (element, data, values) => {
   switch (element.type) {
     case "texte":
@@ -25,7 +28,7 @@ const resolveText = (element, data, values) => {
 const wrapLines = (text, font, size, maxWidth) => {
   const lines = [];
 
-  text.split("\n").forEach((paragraph) => {
+  normaliserEspaces(text).split("\n").forEach((paragraph) => {
     let line = "";
     paragraph.split(" ").forEach((word) => {
       const candidate = line ? `${line} ${word}` : word;
@@ -76,7 +79,7 @@ const drawTable = (page, element, rows, fonts, pageHeight) => {
 
   const drawRow = (cells, font, top) => {
     cells.forEach((cell, index) => {
-      page.drawText(String(cell ?? ""), {
+      page.drawText(normaliserEspaces(cell), {
         x: element.x + index * columnWidth + padding,
         y: pageHeight - top - baselineOffset,
         size: element.fontSize,

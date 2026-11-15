@@ -124,6 +124,32 @@
   overflow: hidden;
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.filtreLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.filtreSelect {
+  padding: 8px 12px;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  min-width: 200px;
+  background: white;
+  cursor: pointer;
+}
+
 .tableHeader {
   display: flex;
   align-items: center;

@@ -23,7 +23,7 @@ const DirectorNavbar = () => {
 
   const navLinks = [
     { path: "/directeur/dashboard", label: "Dashboard", icon: Home },
-    { path: "/directeur/create-users", label: "Personnel", icon: Users },
+    { path: "/directeur/personnel", label: "Personnel", icon: Users },
   ];
 
   return (

@@ -125,7 +125,7 @@ const DashboardDirecteur = () => {
               <h3 className={styles.sectionTitle}>Actions rapides</h3>
               <div className={styles.actionsGrid}>
                 <button
-                  onClick={() => navigate("/directeur/create-users")}
+                  onClick={() => navigate("/directeur/personnel")}
                   className={styles.actionBtn}
                 >
                   + Ajouter du Personnel

@@ -330,6 +330,7 @@ class DirecteurController extends Controller
             $start = intval($request->input('start', 0));
             $length = intval($request->input('length', 10));
             $searchValue = $request->input('search.value', '');
+            $roleFiltre = $request->input('role', '');
             $sortColumn = intval($request->input('order.0.column', 0));
             $sortDir = strtoupper($request->input('order.0.dir', 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
 
@@ -352,6 +353,11 @@ class DirecteurController extends Controller
                     $q->where('name', 'like', "%{$searchValue}%")
                       ->orWhere('email', 'like', "%{$searchValue}%");
                 });
+            }
+
+            // Filtre par rôle (vide ou hors liste = tous les rôles)
+            if (in_array($roleFiltre, ['medecin', 'gestionnaire', 'secretaire', 'directeur'], true)) {
+                $queryFilter->role($roleFiltre);
             }
 
             // Compter après filtrage

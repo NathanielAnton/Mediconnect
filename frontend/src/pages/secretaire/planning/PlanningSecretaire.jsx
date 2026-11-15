@@ -24,6 +24,7 @@ import {
 import { telechargerCsv } from "../../../utils/csvExport";
 import { telechargerTableau } from "../../../utils/exportTableau";
 import PanneauExport from "../../../components/PanneauExport";
+import SelecteurPeriode from "../../../components/SelecteurPeriode";
 
 const couleurRendezVous = (statut) => {
   if (statut === "confirmé") return { backgroundColor: "#10b981", borderColor: "#059669" };
@@ -31,13 +32,19 @@ const couleurRendezVous = (statut) => {
   return { backgroundColor: "#f59e0b", borderColor: "#d97706" };
 };
 
-const buildEvents = (horaires, indisponibilitesRaw, range, rendezvousRaw = []) => {
+const buildEvents = (
+  horaires,
+  indisponibilitesRaw,
+  range,
+  rendezvousRaw = [],
+  { inclureAnnules = false } = {}
+) => {
   if (!range) {
     return [];
   }
 
   const rendezvousEvents = rendezvousRaw
-    .filter((rdv) => rdv.statut !== "annulé")
+    .filter((rdv) => inclureAnnules || rdv.statut !== "annulé")
     .map((rdv) => {
       const { backgroundColor, borderColor } = couleurRendezVous(rdv.statut);
       return {
@@ -227,7 +234,8 @@ const buildListItems = (planning, range) => {
     planning.horaires,
     planning.indisponibilites,
     range,
-    planning.rendezVous
+    planning.rendezVous,
+    { inclureAnnules: true }
   );
 
   const creneaux = calendarEvents
@@ -277,6 +285,8 @@ export default function PlanningSecretaire() {
   const [planning, setPlanning] = useState({ horaires: [], indisponibilites: [], rendezVous: [] });
   const [viewMode, setViewMode] = useState("calendar");
   const [listStart, setListStart] = useState(() => getMonday(new Date()));
+  const [plage, setPlage] = useState({ from: "", to: "" });
+  const plageActive = Boolean(plage.from && plage.to);
   const [currentView, setCurrentView] = useState(() =>
     window.innerWidth >= 768 ? "timeGridWeek" : "timeGridDay"
   );
@@ -404,8 +414,20 @@ export default function PlanningSecretaire() {
   const dataTableRef = useRef(null);
   const openItemRef = useRef(null);
 
-  const listRange = useMemo(() => ({ start: listStart, end: addDays(listStart, 7) }), [listStart]);
-  const listDays = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(listStart, i)), [listStart]);
+  const listRange = useMemo(
+    () =>
+      plageActive
+        ? { start: parseDateKey(plage.from), end: addDays(parseDateKey(plage.to), 1) }
+        : { start: listStart, end: addDays(listStart, 7) },
+    [plageActive, plage, listStart]
+  );
+  const listDays = useMemo(() => {
+    const jours = [];
+    for (let jour = listRange.start; jour < listRange.end; jour = addDays(jour, 1)) {
+      jours.push(jour);
+    }
+    return jours;
+  }, [listRange]);
   const listItems = useMemo(() => buildListItems(planning, listRange), [planning, listRange]);
 
   const itemsByDay = useMemo(
@@ -439,10 +461,14 @@ export default function PlanningSecretaire() {
     [listItems]
   );
 
-  const periodLabel = `Du ${listStart.toLocaleDateString("fr-FR", {
+  const joursAffiches = plageActive
+    ? listDays.filter((day) => itemsByDay[formatDateKey(day)])
+    : listDays;
+
+  const periodLabel = `Du ${listRange.start.toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
-  })} au ${addDays(listStart, 6).toLocaleDateString("fr-FR", {
+  })} au ${addDays(listRange.end, -1).toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -452,7 +478,7 @@ export default function PlanningSecretaire() {
     if (item.type === "creneau") {
       setSelectedCreneau({ start: item.start, end: item.end });
       setShowRendezVousModal(true);
-    } else if (item.type === "rendezvous") {
+    } else if (item.type === "rendezvous" && item.rdv.statut !== "annulé") {
       setSelectedRendezVous(item.rdv);
       setShowUpdateModal(true);
     }
@@ -589,7 +615,7 @@ export default function PlanningSecretaire() {
             </div>
             {showExport && <PanneauExport onExporter={exporterPlanning} couleur="#f97316" />}
             {viewMode !== "calendar" && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowNewRdvModal(true)}
@@ -597,27 +623,38 @@ export default function PlanningSecretaire() {
                 >
                   Nouveau Rendez-vous
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setListStart((d) => addDays(d, -7))}
-                  className={NAV_BUTTON_CLASS}
-                >
-                  ‹ Précédente
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setListStart(getMonday(new Date()))}
-                  className={NAV_BUTTON_CLASS}
-                >
-                  Cette semaine
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setListStart((d) => addDays(d, 7))}
-                  className={NAV_BUTTON_CLASS}
-                >
-                  Suivante ›
-                </button>
+                {!plageActive && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setListStart((d) => addDays(d, -7))}
+                      className={NAV_BUTTON_CLASS}
+                    >
+                      ‹ Précédente
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setListStart(getMonday(new Date()))}
+                      className={NAV_BUTTON_CLASS}
+                    >
+                      Cette semaine
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setListStart((d) => addDays(d, 7))}
+                      className={NAV_BUTTON_CLASS}
+                    >
+                      Suivante ›
+                    </button>
+                  </>
+                )}
+                <SelecteurPeriode
+                  label="Période"
+                  from={plage.from}
+                  to={plage.to}
+                  onChange={setPlage}
+                  couleur="#f97316"
+                />
               </div>
             )}
           </div>
@@ -692,7 +729,10 @@ export default function PlanningSecretaire() {
           {viewMode === "list" && (
             <div className="space-y-4">
               <p className="text-sm text-gray-500">{periodLabel}</p>
-              {listDays.map((day) => {
+              {plageActive && joursAffiches.length === 0 && (
+                <p className="text-sm text-gray-400">Aucun rendez-vous sur cette période</p>
+              )}
+              {joursAffiches.map((day) => {
                 const dayKey = formatDateKey(day);
                 const dayItems = itemsByDay[dayKey] || [];
                 return (
@@ -709,7 +749,9 @@ export default function PlanningSecretaire() {
                             <button
                               type="button"
                               onClick={() => openItem(item)}
-                              disabled={item.type === "indisponibilite"}
+                              disabled={
+                                item.type === "indisponibilite" || item.rdv?.statut === "annulé"
+                              }
                               className="w-full flex flex-wrap items-center gap-3 px-4 py-2 text-left hover:bg-gray-50 disabled:hover:bg-white disabled:cursor-default"
                             >
                               <span className="w-32 font-medium text-[#0A1E3D]">

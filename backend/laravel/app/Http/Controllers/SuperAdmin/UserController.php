@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Rules\PhoneNumber;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Model;
 use App\Models\Directeur;
 use App\Models\Gestionnaire;
 use App\Models\Hopital;
@@ -13,6 +14,7 @@ use App\Models\Secretaire;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use App\Services\ImpersonationService;
+use App\Services\RattachementService;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -22,7 +24,13 @@ class UserController extends Controller
      */
     public function getAll(Request $request)
     {
-        $users = User::with('roles')
+        $users = User::with([
+                'roles',
+                'medecinProfile.hopital:id,name',
+                'secretaire.hopital:id,name',
+                'gestionnaire.hopital:id,name',
+                'directeur.hopital:id,name',
+            ])
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($user) {
@@ -38,6 +46,7 @@ class UserController extends Controller
                         'id' => $role->id,
                         'name' => $role->name,
                     ]),
+                    'etablissement' => $this->formaterHopital($this->profilEtablissement($user)?->hopital),
                 ];
             });
 
@@ -156,6 +165,69 @@ class UserController extends Controller
                 'hide' => $user->hide,
             ]
         ]);
+    }
+
+    /**
+     * SuperAdmin rattache un utilisateur à un autre établissement, ou le rend indépendant (hopital_id null)
+     */
+    public function changerEtablissement(Request $request, $id, RattachementService $rattachement)
+    {
+        $request->validate([
+            'hopital_id' => 'present|nullable|integer|exists:hopitals,id',
+        ]);
+
+        $user = User::with('roles')->findOrFail($id);
+        $profil = $this->profilEtablissement($user);
+
+        if ($profil === null) {
+            return response()->json([
+                'message' => 'Cet utilisateur n\'a pas de profil rattaché à un établissement',
+            ], 422);
+        }
+
+        $hopitalId = $request->integer('hopital_id') ?: null;
+
+        if ($hopitalId === null && $user->getMainRoleAttribute() === 'directeur') {
+            return response()->json([
+                'message' => 'Un directeur doit rester rattaché à un établissement',
+            ], 422);
+        }
+
+        $changement = $rattachement->changer($user, $profil, $hopitalId, $request->user());
+
+        $profil->load('hopital:id,name');
+
+        return response()->json([
+            'message' => match (true) {
+                $changement === null => 'Aucun changement : l\'utilisateur est déjà rattaché à cet établissement',
+                $hopitalId === null => 'Utilisateur rendu indépendant',
+                default => 'Établissement modifié avec succès',
+            },
+            'user' => [
+                'id' => $user->id,
+                'hide' => $user->hide,
+                'etablissement' => $this->formaterHopital($profil->hopital),
+            ],
+        ]);
+    }
+
+    /**
+     * Profil qui porte le rattachement à un établissement, selon le rôle principal (null sinon).
+     */
+    private function profilEtablissement(User $user): ?Model
+    {
+        return match ($user->getMainRoleAttribute()) {
+            'medecin' => $user->medecinProfile,
+            'secretaire' => $user->secretaire,
+            'gestionnaire' => $user->gestionnaire,
+            'directeur' => $user->directeur,
+            default => null,
+        };
+    }
+
+    private function formaterHopital(?Hopital $hopital): ?array
+    {
+        return $hopital ? ['id' => $hopital->id, 'name' => $hopital->name] : null;
     }
 
     /**

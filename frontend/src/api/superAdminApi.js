@@ -23,6 +23,13 @@ export const superAdminApi = {
 
   listActeurs: () => api.get(`${root}/acteurs`).then((res) => res.data),
 
+  listHopitaux: () => api.get(`${root}/hopitaux`).then((res) => res.data.hopitaux),
+  listEtablissementPersonnel: (hopitalId) =>
+    api.get(`${root}/etablissements/${hopitalId}/personnel`).then((res) => res.data.personnel),
+  // hopitalId null = utilisateur indépendant
+  changerEtablissement: (userId, hopitalId) =>
+    api.put(`${root}/users/${userId}/etablissement`, { hopital_id: hopitalId }).then((res) => res.data),
+
   impersonateUser: (userId) => api.post(`${root}/users/${userId}/impersonate`).then((res) => res.data),
   listImpersonations: (params) => api.get(`${root}/impersonations`, { params }).then((res) => res.data),
 

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Directeur;
+use App\Models\Gestionnaire;
 use App\Models\Hopital;
 use App\Models\MedecinProfile;
+use App\Models\Secretaire;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -116,6 +119,41 @@ class HopitalController extends Controller
 
         return response()->json([
             'message' => 'Tous les médecins de cet établissement ont été réaffichés',
+        ]);
+    }
+
+    /**
+     * Personnel rattaché à un établissement (médecins, secrétaires, gestionnaires, directeurs),
+     * pour le transférer dans un autre établissement ou le rendre indépendant.
+     */
+    public function personnel($id)
+    {
+        $hopital = Hopital::findOrFail($id);
+
+        $personnel = collect([
+            'medecin' => MedecinProfile::class,
+            'secretaire' => Secretaire::class,
+            'gestionnaire' => Gestionnaire::class,
+            'directeur' => Directeur::class,
+        ])->flatMap(fn (string $modele, string $role) => $modele::with('user:id,name,email')
+            ->where('hopital_id', $hopital->id)
+            ->get()
+            ->filter(fn ($profil) => $profil->user)
+            ->map(fn ($profil) => [
+                'id' => $profil->user->id,
+                'name' => $profil->user->name,
+                'email' => $profil->user->email,
+                'role' => $role,
+            ]))
+            ->sortBy('name')
+            ->values();
+
+        return response()->json([
+            'hopital' => [
+                'id' => $hopital->id,
+                'name' => $hopital->name,
+            ],
+            'personnel' => $personnel,
         ]);
     }
 }

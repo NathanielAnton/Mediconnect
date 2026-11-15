@@ -3,7 +3,7 @@ import Swal from "sweetalert2";
 import axiosInstance from "../../../../api/axios";
 import { toast } from "react-toastify";
 
-const EtablissementsDataTable = ({ hopitaux, onOpenMedecins }) => {
+const EtablissementsDataTable = ({ hopitaux, onOpenMedecins, onOpenPersonnel }) => {
   const tableRef = useRef(null);
   const dataTableRef = useRef(null);
   const [localHopitaux, setLocalHopitaux] = useState(hopitaux);
@@ -60,8 +60,11 @@ const EtablissementsDataTable = ({ hopitaux, onOpenMedecins }) => {
 
     const handleTableClick = (e) => {
       const btnMedecins = e.target.closest(".btn-medecins");
+      const btnPersonnel = e.target.closest(".btn-personnel");
       if (btnMedecins) {
         onOpenMedecins(btnMedecins.dataset.hopitalId);
+      } else if (btnPersonnel) {
+        onOpenPersonnel(btnPersonnel.dataset.hopitalId);
       }
     };
 
@@ -113,6 +116,9 @@ const EtablissementsDataTable = ({ hopitaux, onOpenMedecins }) => {
           render: (data) => `
             <button class="btn-action btn-medecins" data-hopital-id="${data.id}" title="Voir les médecins">
               <i class="bi bi-people"></i> Médecins
+            </button>
+            <button class="btn-action btn-personnel" data-hopital-id="${data.id}" title="Gérer le personnel rattaché">
+              <i class="bi bi-person-badge"></i> Personnel
             </button>
           `,
         },
@@ -184,6 +190,12 @@ const EtablissementsDataTable = ({ hopitaux, onOpenMedecins }) => {
         }
         .btn-action:hover {
           background-color: #1565c0;
+        }
+        .btn-personnel {
+          background-color: #0f766e;
+        }
+        .btn-personnel:hover {
+          background-color: #0d625c;
         }
         .switch {
           position: relative;

@@ -4,6 +4,7 @@ import axiosInstance from "../../../api/axios";
 import { toast } from "react-toastify";
 import EtablissementsDataTable from "./tables/EtablissementsDataTable";
 import HopitalMedecinsModal from "./modals/HopitalMedecinsModal";
+import PersonnelEtablissementModal from "./modals/PersonnelEtablissementModal";
 import styles from "../dashboard/DashboardSuperAdmin.module.css";
 
 const EtablissementsSuperAdmin = () => {
@@ -11,6 +12,7 @@ const EtablissementsSuperAdmin = () => {
   const [hopitaux, setHopitaux] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedHopitalId, setSelectedHopitalId] = useState(null);
+  const [personnelHopitalId, setPersonnelHopitalId] = useState(null);
 
   const fetchHopitaux = useCallback(async () => {
     try {
@@ -34,6 +36,7 @@ const EtablissementsSuperAdmin = () => {
   }, [fetchHopitaux]);
 
   const selectedHopital = hopitaux.find((h) => String(h.id) === String(selectedHopitalId));
+  const personnelHopital = hopitaux.find((h) => String(h.id) === String(personnelHopitalId));
 
   if (loading) {
     return <div className={styles.loading}>Chargement...</div>;
@@ -54,6 +57,7 @@ const EtablissementsSuperAdmin = () => {
         <EtablissementsDataTable
           hopitaux={hopitaux}
           onOpenMedecins={(id) => setSelectedHopitalId(id)}
+          onOpenPersonnel={(id) => setPersonnelHopitalId(id)}
         />
       </div>
 
@@ -62,6 +66,15 @@ const EtablissementsSuperAdmin = () => {
           hopitalId={selectedHopitalId}
           hopitalName={selectedHopital.name}
           onClose={() => setSelectedHopitalId(null)}
+          onChanged={fetchHopitaux}
+        />
+      )}
+
+      {personnelHopitalId && personnelHopital && (
+        <PersonnelEtablissementModal
+          hopitalId={personnelHopitalId}
+          hopitalName={personnelHopital.name}
+          onClose={() => setPersonnelHopitalId(null)}
           onChanged={fetchHopitaux}
         />
       )}

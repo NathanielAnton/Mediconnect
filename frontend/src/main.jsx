@@ -124,7 +124,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <Route path="/directeur/planning" element={<PlanningDirecteur />} />
         <Route path="/directeur/consultations" element={<ConsultationsDirecteur />} />
         <Route path="/directeur/statistiques" element={<StatistiquesDirecteur />} />
-        <Route path="/directeur/personnel" element={<CreateUsers />} />
+http://localhost:5173/super-admin/etablissements        <Route path="/directeur/personnel" element={<CreateUsers />} />
         <Route path="/directeur/hopital" element={<HopitalInfo />} />
         <Route path="/directeur/pdf-templates" element={<PdfTemplatesList role="directeur" />} />
         <Route path="/directeur/pdf-templates/logos" element={<PdfLogosPage role="directeur" />} />

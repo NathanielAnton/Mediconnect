@@ -9,6 +9,8 @@ import { AuthContext } from "../../../../context/AuthContext";
 import ShowUserModal from "../modals/ShowUserModal";
 import EditUserModal from "../modals/EditUserModal";
 import ChangePasswordModal from "../modals/ChangePasswordModal";
+import ChangerEtablissementModal from "../modals/ChangerEtablissementModal";
+import { ROLES_ETABLISSEMENT } from "../../etablissementRoles";
 import { validatePhone } from "../../../../utils/phoneValidation";
 
 const ROLES_NON_IMPERSONABLES = ["super-admin", "admin"];
@@ -27,6 +29,7 @@ const UserDataTable = ({ users }) => {
   const [editFormData, setEditFormData] = useState(null);
   const [loadingModal, setLoadingModal] = useState(false);
   const [availableRoles, setAvailableRoles] = useState([]);
+  const [etablissementUserId, setEtablissementUserId] = useState(null);
 
   // Resynchroniser la copie locale quand la liste fournie par le parent change
   useEffect(() => {
@@ -166,6 +169,7 @@ const UserDataTable = ({ users }) => {
       const btnEdit = e.target.closest('.btn-edit');
       const btnPassword = e.target.closest('.btn-password');
       const btnImpersonate = e.target.closest('.btn-impersonate');
+      const btnEtablissement = e.target.closest('.btn-etablissement');
 
       if (btnView) {
         handleShowUser(btnView.dataset.userId);
@@ -175,6 +179,8 @@ const UserDataTable = ({ users }) => {
         handleChangePasswordUser(btnPassword.dataset.userId);
       } else if (btnImpersonate) {
         handleImpersonate(btnImpersonate.dataset.userId);
+      } else if (btnEtablissement) {
+        setEtablissementUserId(Number(btnEtablissement.dataset.userId));
       }
     };
 
@@ -231,6 +237,15 @@ const UserDataTable = ({ users }) => {
         },
         {
           data: null,
+          title: 'Établissement',
+          orderable: false,
+          render: (data) => {
+            if (!ROLES_ETABLISSEMENT.includes(data.roles[0]?.name)) return '—';
+            return data.etablissement ? data.etablissement.name : 'Indépendant';
+          }
+        },
+        {
+          data: null,
           title: 'Statut',
           orderable: false,
           render: (data) => {
@@ -261,6 +276,11 @@ const UserDataTable = ({ users }) => {
           title: 'Actions',
           orderable: false,
           render: (data) => {
+            const boutonEtablissement = ROLES_ETABLISSEMENT.includes(data.roles[0]?.name)
+              ? `<button class="btn-action btn-etablissement" data-user-id="${data.id}" title="Changer d'établissement">
+                  <i class="bi bi-hospital"></i>
+                </button>`
+              : '';
             return `
               <div style="display: flex; gap: 8px;">
                 <button class="btn-action btn-view" data-user-id="${data.id}" title="Voir les détails">
@@ -272,6 +292,7 @@ const UserDataTable = ({ users }) => {
                 <button class="btn-action btn-password" data-user-id="${data.id}" title="Changer le mot de passe">
                   <i class="bi bi-key"></i>
                 </button>
+                ${boutonEtablissement}
               </div>
             `;
           }
@@ -349,6 +370,8 @@ const UserDataTable = ({ users }) => {
       dt.draw();
     }
   }, [selectedRole, localUsers]);
+
+  const userEtablissement = localUsers.find((u) => u.id === etablissementUserId);
 
   const handleFormChange = (field, value) => {
     setEditFormData((prev) => ({ ...prev, [field]: value }));
@@ -439,6 +462,7 @@ const UserDataTable = ({ users }) => {
               <th>Email</th>
               <th>Email vérifié</th>
               <th>Rôle</th>
+              <th>Établissement</th>
               <th>Statut</th>
               <th>Visible</th>
               <th>Actions</th>
@@ -486,6 +510,12 @@ const UserDataTable = ({ users }) => {
         }
         .btn-impersonate:hover {
           background-color: #0d625c;
+        }
+        .btn-etablissement {
+          background-color: #7c3aed;
+        }
+        .btn-etablissement:hover {
+          background-color: #6d28d9;
         }
         .switch {
           position: relative;
@@ -562,6 +592,19 @@ const UserDataTable = ({ users }) => {
         onSave={handleUpdateUser}
         loading={loadingModal}
       />
+
+      {userEtablissement && (
+        <ChangerEtablissementModal
+          userId={userEtablissement.id}
+          userName={userEtablissement.name}
+          role={userEtablissement.roles[0]?.name}
+          etablissement={userEtablissement.etablissement}
+          onClose={() => setEtablissementUserId(null)}
+          onSaved={(maj) =>
+            setLocalUsers((prev) => prev.map((u) => (u.id === maj.id ? { ...u, ...maj } : u)))
+          }
+        />
+      )}
 
       {changePasswordModal && selectedUserData && (
         <ChangePasswordModal

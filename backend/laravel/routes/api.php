@@ -482,6 +482,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::put('/{id}', [SuperAdminUserController::class, 'update']);
             Route::put('/{id}/status', [SuperAdminUserController::class, 'toggleActive']);
             Route::put('/{id}/hide', [SuperAdminUserController::class, 'toggleHide']);
+            Route::put('/{id}/etablissement', [SuperAdminUserController::class, 'changerEtablissement']);
             Route::post('/{id}/impersonate', [SuperAdminUserController::class, 'impersonate']);
             Route::put('/{id}/change-password', [SuperAdminController::class, 'changeUserPassword']);
             Route::post('/assign-role', [SuperAdminUserController::class, 'assignRole']);
@@ -492,6 +493,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::prefix('etablissements')->name('etablissements.')->group(function () {
             Route::get('/', [SuperAdminHopitalController::class, 'getAll']);
             Route::put('/{id}/hide', [SuperAdminHopitalController::class, 'toggleHide']);
+            Route::get('/{id}/personnel', [SuperAdminHopitalController::class, 'personnel']);
             Route::get('/{id}/medecins', [SuperAdminHopitalController::class, 'medecins']);
             Route::put('/{id}/medecins/unhide-all', [SuperAdminHopitalController::class, 'unhideAllMedecins']);
         });

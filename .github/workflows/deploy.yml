@@ -36,13 +36,14 @@ jobs:
             --exclude 'vendor/' \
             --exclude 'storage/' \
             --exclude '.env' \
+            --exclude '.env.local' \
             backend/laravel/ \
             ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }}:/var/www/Mediconnect/backend/laravel/
 
       # 4️⃣ Optimisation Laravel
-      - name: Optimize Laravel
+      - name: Migrate and optimize Laravel
         run: |
-          ssh -i ~/.ssh/deploy_key ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }} "cd /var/www/Mediconnect/backend/laravel && php artisan optimize"
+          ssh -i ~/.ssh/deploy_key ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }} "cd /var/www/Mediconnect/backend/laravel && php artisan migrate --force && php artisan optimize"
 
       # 5️⃣ Déploiement React (sans dist, node_modules)
       - name: Deploy React frontend
@@ -52,6 +53,7 @@ jobs:
             --exclude 'node_modules/' \
             --exclude 'dist/' \
             --exclude '.env' \
+            --exclude '.env.production.local' \
             frontend/ \
             ${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }}:/var/www/Mediconnect/frontend/
 

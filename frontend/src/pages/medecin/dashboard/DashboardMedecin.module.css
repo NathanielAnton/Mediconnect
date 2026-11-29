@@ -101,6 +101,44 @@
   color: #ea580c;
 }
 
+.statDetail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: #92400e;
+}
+
+.statLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ea580c;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.statSpinner {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid #e5e7eb;
+  border-top-color: #9ca3af;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Content grid */
 .contentGrid {
   display: grid;
@@ -118,6 +156,40 @@
   font-size: 1.125rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sectionHeader .sectionTitle {
+  margin-bottom: 0;
+}
+
+.periodToggle {
+  display: flex;
+  border: 1px solid #10b981;
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.periodButton {
+  padding: 0.25rem 0.75rem;
+  background: white;
+  border: none;
+  color: #10b981;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.periodButtonActive {
+  background: #10b981;
+  color: white;
 }
 
 /* Appointments list */
@@ -196,14 +268,6 @@
 
 .actionButtonPurple:hover {
   background-color: #9333ea;
-}
-
-.actionButtonOrange {
-  background-color: #f97316;
-}
-
-.actionButtonOrange:hover {
-  background-color: #ea580c;
 }
 
 /* Tabs */

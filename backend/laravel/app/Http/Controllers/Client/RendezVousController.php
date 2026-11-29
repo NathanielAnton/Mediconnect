@@ -2,21 +2,29 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Rules\PhoneNumber;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RendezVous;
 use App\Models\User;
+use App\Services\ClientConsultationFormatter;
+use App\Services\RendezVousNotificationService;
+use App\Services\RendezVousStatutGuard;
 use Illuminate\Support\Facades\Log;
 
 class RendezVousController extends Controller
 {
+    public function __construct(private ClientConsultationFormatter $formatter)
+    {
+    }
+
     /**
      * Client crée un rendez-vous
      */
-    public function store(Request $request)
+    public function store(Request $request, RendezVousNotificationService $notifications)
     {
         $validated = $request->validate([
-            'medecin_id' => 'required|integer|exists:users,id',
+            'medecin_id' => 'required|integer|exists:medecin_profiles,id',
             'date_debut' => 'required|date',
             'date_fin' => 'required|date',
             'motif' => 'nullable|string|max:500',
@@ -24,7 +32,7 @@ class RendezVousController extends Controller
             'statut' => 'required',
             'client_id' => 'nullable|integer|exists:users,id',
             'email' => 'nullable|email|max:255',
-            'phone' => 'nullable|string|max:20',
+            'phone' => ['nullable', 'string', 'max:20', new PhoneNumber()],
             'name' => 'nullable|string|max:255',
         ]);
 
@@ -55,6 +63,7 @@ class RendezVousController extends Controller
         }
 
         $rendezVous = RendezVous::create($validated);
+        $notifications->rendezVousCree($rendezVous);
         return response()->json([
             'message' => 'Rendez-vous créé avec succès',
             'rendez_vous' => $rendezVous
@@ -68,8 +77,7 @@ class RendezVousController extends Controller
     {
         $client = $request->user();
 
-        $rendezVous = RendezVous::where('client_id', $client->id)
-            ->orWhere('author_id', $client->id)
+        $rendezVous = RendezVous::duClient($client->id)
             ->with(['medecin', 'medecin.hopital'])
             ->orderBy('date_debut', 'desc')
             ->get()
@@ -111,6 +119,7 @@ class RendezVousController extends Controller
 
         // Charger les relations
         $rendezVous->load(['medecin', 'medecin.hopital']);
+        $consultation = $this->consultationDuPatient($request, $rendezVous);
 
         return response()->json([
             'rendezVous' => [
@@ -135,7 +144,8 @@ class RendezVousController extends Controller
                         'adresse' => $rendezVous->medecin->hopital->adresse,
                         'telephone' => $rendezVous->medecin->hopital->telephone,
                     ] : null,
-                ] : null
+                ] : null,
+                'consultation' => $consultation,
             ]
         ]);
     }
@@ -143,7 +153,7 @@ class RendezVousController extends Controller
     /**
      * Client annule son rendez-vous
      */
-    public function cancel(Request $request, $id)
+    public function cancel(Request $request, $id, RendezVousNotificationService $notifications)
     {
         $rendezVous = RendezVous::findOrFail($id);
         $client = $request->user();
@@ -153,11 +163,34 @@ class RendezVousController extends Controller
             return response()->json(['message' => 'Non autorisé'], 403);
         }
 
+        RendezVousStatutGuard::verifier($rendezVous, 'annulé');
+        $statutAvant = $rendezVous->statut;
         $rendezVous->update(['statut' => 'annulé']);
+        $notifications->rendezVousAnnule($rendezVous, $statutAvant);
 
         return response()->json([
             'message' => 'Rendez-vous annulé avec succès',
             'rendez_vous' => $rendezVous
         ], 200);
+    }
+
+    // Consultation liée au rendez-vous, réservée au patient qui l'a pris.
+    private function consultationDuPatient(Request $request, RendezVous $rendezVous): ?array
+    {
+        if (! RendezVous::duClient($request->user()->id)->whereKey($rendezVous->id)->exists()) {
+            return null;
+        }
+
+        $consultation = $rendezVous->consultation()
+            ->with([
+                'facture.lignes',
+                'rendezVous.medecin.user',
+                'rendezVous.medecin.specialite',
+                'rendezVous.medecin.hopital',
+                'rendezVous.documents.medecin.user',
+            ])
+            ->first();
+
+        return $consultation ? $this->formatter->formater($consultation) : null;
     }
 }

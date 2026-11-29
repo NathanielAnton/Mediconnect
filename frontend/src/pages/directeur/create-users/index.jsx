@@ -14,6 +14,14 @@ import GestionnaireEditModal from "./edit/GestionnaireEditModal";
 import SecretaireEditModal from "./edit/SecretaireEditModal";
 import PasswordChangeModal from "./PasswordChangeModal";
 
+const ROLES_FILTRES = [
+  { valeur: "", libelle: "Tous les rôles" },
+  { valeur: "medecin", libelle: "Médecins" },
+  { valeur: "gestionnaire", libelle: "Gestionnaires" },
+  { valeur: "secretaire", libelle: "Secrétaires" },
+  { valeur: "directeur", libelle: "Directeurs" },
+];
+
 const CreateUsers = () => {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
@@ -22,6 +30,9 @@ const CreateUsers = () => {
   const [specialites, setSpecialites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState("");
+  const [roleFiltre, setRoleFiltre] = useState("");
+  // Ref : le callback AJAX de DataTables est créé une seule fois
+  const roleFiltreRef = useRef("");
 
   // Create Modal states
   const [medecinModalOpen, setMedecinModalOpen] = useState(false);
@@ -110,6 +121,7 @@ const CreateUsers = () => {
                 "search[value]": data.search.value,
                 "order[0][column]": data.order[0].column,
                 "order[0][dir]": data.order[0].dir,
+                role: roleFiltreRef.current,
               };
 
               // Utiliser axios pour avoir le token automatiquement
@@ -250,6 +262,14 @@ const CreateUsers = () => {
     }
   };
 
+  const changerRoleFiltre = (valeur) => {
+    setRoleFiltre(valeur);
+    roleFiltreRef.current = valeur;
+    if (datatableRef.current) {
+      window.$(tableRef.current).DataTable().ajax.reload();
+    }
+  };
+
   const handleEditClick = async (userId) => {
     try {
       const $ = window.$;
@@ -344,6 +364,22 @@ const CreateUsers = () => {
 
         {/* DataTable Container */}
         <div className={styles.tableContainer}>
+          <div className={styles.toolbar}>
+            <label className={styles.filtreLabel}>
+              Filtrer par rôle
+              <select
+                value={roleFiltre}
+                onChange={(e) => changerRoleFiltre(e.target.value)}
+                className={styles.filtreSelect}
+              >
+                {ROLES_FILTRES.map((f) => (
+                  <option key={f.valeur || "tous"} value={f.valeur}>
+                    {f.libelle}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <table
             ref={tableRef}
             className={`${styles.usersTable} display`}

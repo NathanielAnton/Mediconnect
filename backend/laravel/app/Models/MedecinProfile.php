@@ -9,6 +9,8 @@ class MedecinProfile extends Model
 {
     use HasFactory;
 
+    public const MESSAGE_COMPTE_MASQUE = 'Votre compte ne permet pas de créer de rendez-vous ni de démarrer une consultation. Veuillez contacter un administrateur.';
+
     protected $fillable = [
         'user_id',
         'hopital_id',
@@ -52,6 +54,11 @@ class MedecinProfile extends Model
     public function rendezVous()
     {
         return $this->hasMany(RendezVous::class, 'medecin_id');
+    }
+
+    public function consultations()
+    {
+        return $this->hasMany(Consultation::class, 'medecin_profile_id');
     }
 
     // Helper pour obtenir le nom de la spécialité

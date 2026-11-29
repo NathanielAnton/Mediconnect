@@ -3,8 +3,10 @@ import { AuthContext } from "../../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Mail, Lock, User, Phone, Copy, Check } from "lucide-react";
 import api from "../../../api/axios";
-import Navbar from "../../Navbar";
-import styles from "../../rdv/SearchMedecin.module.css";
+import UserNavbar from "../components/UserNavbar";
+import styles from "../../public/rdv/SearchMedecin.module.css";
+import { validatePhone } from "../../../utils/phoneValidation";
+import ClientAntecedents from "./ClientAntecedents";
 
 export default function ClientProfile() {
   const { user, loading } = useContext(AuthContext);
@@ -65,6 +67,13 @@ export default function ClientProfile() {
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
+
+    const phoneError = validatePhone(formData.phone);
+    if (phoneError) {
+      setMessage({ type: "error", text: phoneError });
+      return;
+    }
+
     setSubmitting(true);
     setMessage({ type: "", text: "" });
 
@@ -146,7 +155,7 @@ export default function ClientProfile() {
   if (loading) {
     return (
       <>
-        <Navbar />
+        <UserNavbar />
         <div className="flex justify-center items-center h-64">Chargement...</div>
       </>
     );
@@ -158,7 +167,7 @@ export default function ClientProfile() {
 
   return (
     <>
-      <Navbar />
+      <UserNavbar />
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 py-12 px-4">
         <div className="max-w-2xl mx-auto">
           {/* Page Title */}
@@ -172,16 +181,14 @@ export default function ClientProfile() {
           {/* Messages */}
           {message.text && (
             <div
-              className={`mb-6 p-4 rounded-lg border ${
-                message.type === "success"
+              className={`mb-6 p-4 rounded-lg border ${message.type === "success"
                   ? "bg-green-50 border-green-200"
                   : "bg-red-50 border-red-200"
-              }`}
+                }`}
             >
               <p
-                className={`text-sm font-medium ${
-                  message.type === "success" ? "text-green-600" : "text-red-600"
-                }`}
+                className={`text-sm font-medium ${message.type === "success" ? "text-green-600" : "text-red-600"
+                  }`}
               >
                 {message.text}
               </p>
@@ -225,11 +232,10 @@ export default function ClientProfile() {
                   <h2 className="text-xl font-semibold text-gray-800">Informations Personnelles</h2>
                   <button
                     onClick={() => setEditMode(!editMode)}
-                    className={`px-4 py-2 rounded-lg transition ${
-                      editMode
+                    className={`px-4 py-2 rounded-lg transition ${editMode
                         ? "bg-gray-300 hover:bg-gray-400 text-gray-800"
                         : "bg-blue-500 hover:bg-blue-600 text-white"
-                    }`}
+                      }`}
                   >
                     {editMode ? "Annuler" : "Modifier"}
                   </button>
@@ -318,6 +324,9 @@ export default function ClientProfile() {
                 )}
               </div>
 
+              {/* Antecedents Section */}
+              <ClientAntecedents />
+
               {/* Change Password Section */}
               <div className="bg-white rounded-2xl shadow-lg p-6">
                 <div className="flex justify-between items-center mb-6">
@@ -329,11 +338,10 @@ export default function ClientProfile() {
                   </div>
                   <button
                     onClick={() => setShowPasswordForm(!showPasswordForm)}
-                    className={`px-4 py-2 rounded-lg transition ${
-                      showPasswordForm
+                    className={`px-4 py-2 rounded-lg transition ${showPasswordForm
                         ? "bg-gray-300 hover:bg-gray-400 text-gray-800"
                         : "bg-blue-500 hover:bg-blue-600 text-white"
-                    }`}
+                      }`}
                   >
                     {showPasswordForm ? "Annuler" : "Changer le mot de passe"}
                   </button>

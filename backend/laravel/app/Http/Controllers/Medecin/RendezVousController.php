@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Medecin;
 
+use App\Rules\PhoneNumber;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\RendezVous;
+use App\Services\RendezVousBookingService;
+use App\Services\RendezVousModificationService;
+use App\Services\RendezVousNotificationService;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
 class RendezVousController extends Controller
@@ -30,6 +35,37 @@ class RendezVousController extends Controller
                     'id' => $rdv->id,
                     'name' => $rdv->name,
                     'email' => $rdv->email,
+                    'date_debut' => $rdv->date_debut,
+                    'date_fin' => $rdv->date_fin,
+                    'motif' => $rdv->motif,
+                    'statut' => $rdv->statut,
+                    'notes' => $rdv->notes
+                ];
+            });
+
+        return response()->json([
+            'rendez_vous' => $rendezVous
+        ]);
+    }
+
+    /**
+     * Médecin récupère ses rendez-vous en attente de validation (du plus proche au plus lointain)
+     */
+    public function getAValider(Request $request)
+    {
+        $profil = $request->user()->medecinProfile;
+        abort_unless($profil, 403);
+
+        $rendezVous = RendezVous::where('medecin_id', $profil->id)
+            ->where('statut', 'en_attente')
+            ->orderBy('date_debut', 'asc')
+            ->get()
+            ->map(function ($rdv) {
+                return [
+                    'id' => $rdv->id,
+                    'name' => $rdv->name,
+                    'email' => $rdv->email,
+                    'phone' => $rdv->phone,
                     'date_debut' => $rdv->date_debut,
                     'date_fin' => $rdv->date_fin,
                     'motif' => $rdv->motif,
@@ -78,7 +114,7 @@ class RendezVousController extends Controller
 
         return response()->json([
             'rendez_vous' => $rendezVous,
-            'count' => count($rendezVous)
+            'count' => $rendezVous->where('statut', '!=', 'annulé')->count()
         ]);
     }
 
@@ -117,14 +153,14 @@ class RendezVousController extends Controller
 
         return response()->json([
             'rendez_vous' => $rendezVous,
-            'count' => count($rendezVous)
+            'count' => $rendezVous->where('statut', '!=', 'annulé')->count()
         ]);
     }
 
     /**
      * Médecin met à jour un rendez-vous (statut, notes, email, name, phone, etc)
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, RendezVousNotificationService $notifications, RendezVousModificationService $modifications)
     {
         $user = $request->user();
 
@@ -141,16 +177,23 @@ class RendezVousController extends Controller
         }
 
         $validated = $request->validate([
-            'statut' => 'sometimes|string',
+            'statut' => ['sometimes', Rule::in(RendezVous::STATUTS)],
+            'motif' => 'sometimes|required|string|max:500',
             'notes' => 'sometimes|nullable|string|max:1000',
-            'email' => 'sometimes|email|max:255',
-            'name' => 'sometimes|string|max:255',
-            'phone' => 'sometimes|nullable|string|max:20'
+            'email' => 'sometimes|nullable|email|max:255',
+            'name' => 'sometimes|required|string|max:255',
+            'phone' => ['sometimes', 'nullable', 'string', 'max:20', new PhoneNumber()],
+            'date_debut' => 'required_with:date_fin|date',
+            'date_fin' => 'required_with:date_debut|date|after:date_debut',
+            'chevauchement_autorise' => 'sometimes|boolean',
         ]);
 
+        $chevauchementAutorise = (bool) ($validated['chevauchement_autorise'] ?? false);
+        unset($validated['chevauchement_autorise']);
+
         // Vérifier qu'au moins l'email ou le téléphone est fourni
-        $email = $validated['email'] ?? $rendezVous->email;
-        $phone = $validated['phone'] ?? $rendezVous->phone;
+        $email = array_key_exists('email', $validated) ? $validated['email'] : $rendezVous->email;
+        $phone = array_key_exists('phone', $validated) ? $validated['phone'] : $rendezVous->phone;
 
         if (empty($email) && empty($phone)) {
             return response()->json(
@@ -164,15 +207,10 @@ class RendezVousController extends Controller
             $validated['confirmed_by'] = $user->id;
         }
 
-        // Si email est fourni et différent, chercher le nouvel utilisateur
-        if (isset($validated['email']) && $validated['email'] !== $rendezVous->email && !empty($validated['email'])) {
-            $user = User::where('email', $validated['email'])->first();
-            if ($user) {
-                $validated['client_id'] = $user->id;
-            }
-        }
-
-        $rendezVous->update($validated);
+        $statutAvant = $rendezVous->statut;
+        $modifications->modifier($rendezVous, $validated, $chevauchementAutorise);
+        $notifications->rendezVousConfirme($rendezVous, $statutAvant);
+        $notifications->rendezVousAnnule($rendezVous, $statutAvant);
 
         return response()->json([
             'message' => 'Rendez-vous mis à jour avec succès',
@@ -183,7 +221,7 @@ class RendezVousController extends Controller
     /**
      * Médecin récupère un rendez-vous spécifique
      */
-    public function show(Request $request, $id)
+    public function show(Request $request, $id, RendezVousNotificationService $notifications)
     {
         $user = $request->user();
         $rendezVous = RendezVous::findOrFail($id);
@@ -196,6 +234,8 @@ class RendezVousController extends Controller
             }
         }
 
+        $rendezVous->load(['medecin.user', 'consultation']);
+
         return response()->json([
             'rendez_vous' => [
                 'id' => $rendezVous->id,
@@ -206,26 +246,36 @@ class RendezVousController extends Controller
                 'date_fin' => $rendezVous->date_fin,
                 'motif' => $rendezVous->motif,
                 'statut' => $rendezVous->statut,
-                'notes' => $rendezVous->notes
+                'consultation_statut' => $rendezVous->consultation?->statut,
+                'notes' => $rendezVous->notes,
+                'medecin' => [
+                    'id' => $rendezVous->medecin?->user_id,
+                    'name' => $rendezVous->medecin?->user?->name,
+                ],
+                'patient_verrouille' => $rendezVous->clientAPrisLeRendezVous(),
+                'modifiable' => $rendezVous->consultation === null,
+                'peut_renvoyer_email' => $notifications->peutRenvoyerConfirmation($rendezVous),
             ]
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, RendezVousBookingService $bookings, RendezVousNotificationService $notifications)
     {
+        $profil = $request->user()->medecinProfile;
+        abort_unless($profil, 403);
+
         $validated = $request->validate([
-            'email' => 'nullable|email',
-            'medecin_id' => 'required|integer|exists:medecin_profiles,id',
-            'date_debut' => 'required|date',
-            'date_fin' => 'required|date',
+            'medecin_id' => ['required', 'integer', Rule::in([$profil->id])],
+            'email' => 'nullable|email|max:255',
+            'name' => 'required|string|max:255',
+            'phone' => ['nullable', 'string', 'max:20', new PhoneNumber()],
             'motif' => 'nullable|string|max:500',
             'notes' => 'nullable|string|max:1000',
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-            'statut' => 'required'
+            'date_debut' => 'required|date',
+            'date_fin' => 'required|date|after:date_debut',
+            'statut' => ['required', Rule::in(['en_attente', 'confirmé'])],
         ]);
 
-        // Vérifier qu'au moins l'email ou le téléphone est fourni
         if (empty($validated['email']) && empty($validated['phone'])) {
             return response()->json(
                 ['message' => 'Vous devez fournir au moins un email ou un téléphone'],
@@ -233,29 +283,51 @@ class RendezVousController extends Controller
             );
         }
 
-        // Chercher l'utilisateur par email
-        if (!empty($validated['email'])) {
-            $user = User::where('email', $validated['email'])->first();
+        $rendezVous = $bookings->createByMedecin($profil, $request->user(), $validated);
+        $notifications->rendezVousCree($rendezVous);
 
-            if ($user) {
-                $validated['client_id'] = $user->id;
-            }
-        }
-
-        // Ajouter automatiquement l'author_id (l'utilisateur connecté)
-        $validated['author_id'] = auth()->user()->id;
-
-        $rendezVous = RendezVous::create($validated);
         return response()->json([
             'message' => 'Rendez-vous créé avec succès',
             'rendez_vous' => $rendezVous
         ], 201);
     }
 
-    public function destroy($id)
+    /**
+     * Médecin renvoie l'email de confirmation d'un rendez-vous confirmé
+     */
+    public function renvoyerEmail(Request $request, $id, RendezVousNotificationService $notifications)
     {
+        $user = $request->user();
+
+        if (!$user->hasRole('medecin')) {
+            return response()->json(['message' => 'Vous devez être médecin pour effectuer cette action'], 403);
+        }
+
         $rendezVous = RendezVous::findOrFail($id);
-        $rendezVous->delete();
+
+        if ($rendezVous->medecin_id !== $user->medecinProfile->id) {
+            return response()->json(['message' => 'Non autorisé'], 403);
+        }
+
+        $notifications->renvoyerConfirmation($rendezVous);
+
+        return response()->json([
+            'message' => 'Email de confirmation renvoyé avec succès'
+        ], 200);
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $profil = $request->user()->medecinProfile;
+        abort_unless($profil, 403);
+
+        $rendezVous = RendezVous::findOrFail($id);
+
+        if ($rendezVous->medecin_id !== $profil->id) {
+            return response()->json(['message' => 'Non autorisé'], 403);
+        }
+
+        $rendezVous->supprimer();
 
         return response()->json([
             'message' => 'Rendez-vous supprimé avec succès'

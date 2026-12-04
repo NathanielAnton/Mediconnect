@@ -17,6 +17,7 @@ const DashboardUser = () => {
   const [erreurDocuments, setErreurDocuments] = useState(false);
   const [rdvDetail, setRdvDetail] = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const fetchNextAppointment = async () => {
@@ -117,13 +118,27 @@ const DashboardUser = () => {
               <h1 className={styles.logoTitle}>Espace Client</h1>
             </div>
 
+            {/* Bouton hamburger (mobile) */}
+            <button
+              type="button"
+              className={`${styles.hamburger} ${menuOpen ? styles.active : ""}`}
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Ouvrir le menu"
+              aria-expanded={menuOpen}
+            >
+              <span className={styles.hamburgerLine}></span>
+              <span className={styles.hamburgerLine}></span>
+              <span className={styles.hamburgerLine}></span>
+            </button>
+
             {/* Navigation links */}
-            <div className={styles.navLinks}>
+            <div className={`${styles.navLinks} ${menuOpen ? styles.menuOpen : ""}`}>
               <a
                 href="#rdv"
                 className={styles.navLink}
                 onClick={(e) => {
                   e.preventDefault();
+                  setMenuOpen(false);
                   navigate("/user/mes-rdv");
                 }}
               >
@@ -134,6 +149,7 @@ const DashboardUser = () => {
                 className={styles.navLink}
                 onClick={(e) => {
                   e.preventDefault();
+                  setMenuOpen(false);
                   navigate("/user/consultations");
                 }}
               >
@@ -144,6 +160,7 @@ const DashboardUser = () => {
                 className={styles.navLink}
                 onClick={(e) => {
                   e.preventDefault();
+                  setMenuOpen(false);
                   navigate("/user/documents");
                 }}
               >
@@ -154,6 +171,7 @@ const DashboardUser = () => {
                 className={styles.navLink}
                 onClick={(e) => {
                   e.preventDefault();
+                  setMenuOpen(false);
                   navigate("/user/profile");
                 }}
               >

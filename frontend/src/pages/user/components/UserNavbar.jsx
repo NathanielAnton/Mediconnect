@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./UserNavbar.module.css";
@@ -6,6 +6,7 @@ import styles from "./UserNavbar.module.css";
 const UserNavbar = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -26,12 +27,25 @@ const UserNavbar = () => {
             </Link>
           </div>
 
-          <div className={styles.navLinks}>
+          <button
+            type="button"
+            className={`${styles.hamburger} ${menuOpen ? styles.active : ""}`}
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Ouvrir le menu"
+            aria-expanded={menuOpen}
+          >
+            <span className={styles.hamburgerLine}></span>
+            <span className={styles.hamburgerLine}></span>
+            <span className={styles.hamburgerLine}></span>
+          </button>
+
+          <div className={`${styles.navLinks} ${menuOpen ? styles.menuOpen : ""}`}>
             <a
               href="#accueil"
               className={styles.navLink}
               onClick={(e) => {
                 e.preventDefault();
+                setMenuOpen(false);
                 navigate("/user/dashboard");
               }}
             >
@@ -42,6 +56,7 @@ const UserNavbar = () => {
               className={styles.navLink}
               onClick={(e) => {
                 e.preventDefault();
+                setMenuOpen(false);
                 navigate("/user/mes-rdv");
               }}
             >
@@ -52,6 +67,7 @@ const UserNavbar = () => {
               className={styles.navLink}
               onClick={(e) => {
                 e.preventDefault();
+                setMenuOpen(false);
                 navigate("/user/consultations");
               }}
             >
@@ -62,6 +78,7 @@ const UserNavbar = () => {
               className={styles.navLink}
               onClick={(e) => {
                 e.preventDefault();
+                setMenuOpen(false);
                 navigate("/user/documents");
               }}
             >
@@ -72,6 +89,7 @@ const UserNavbar = () => {
               className={styles.navLink}
               onClick={(e) => {
                 e.preventDefault();
+                setMenuOpen(false);
                 navigate("/user/profile");
               }}
             >

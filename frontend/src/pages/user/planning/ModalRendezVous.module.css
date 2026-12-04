@@ -244,6 +244,20 @@
 
 /* Responsive */
 @media (max-width: 640px) {
+  .modalOverlay {
+    padding: 0.5rem;
+  }
+
+  .modalHeader,
+  .infoSection,
+  .form {
+    padding: 1rem;
+  }
+
+  .modalTitle h2 {
+    font-size: 1.25rem;
+  }
+
   .infoGrid {
     grid-template-columns: 1fr;
   }

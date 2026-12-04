@@ -361,19 +361,61 @@
     border-bottom: none;
   }
 
+  .main {
+    padding: 1rem 0.5rem;
+  }
+
+  .dashboard {
+    padding: 1rem;
+  }
+
   .dashboardTitle {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
   }
 
   .cardsGrid {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .card {
+    padding: 0.75rem;
+  }
+
+  .cardTitle {
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .cardText {
+    font-size: 0.8125rem;
+  }
+
+  .appointmentDate,
+  .appointmentDoctor {
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .actionsSection {
+    padding-top: 0.75rem;
+  }
+
+  .actionTitle {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
   }
 
   .actionsContainer {
     flex-direction: column;
+    gap: 0.5rem;
   }
 
   .actionButton {
     width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
   }
 }

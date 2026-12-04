@@ -224,24 +224,70 @@
 }
 
 @media (max-width: 768px) {
+  .main {
+    padding: 1rem 0.5rem;
+  }
+
   .content {
-    padding: 1rem;
+    padding: 0.75rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .subtitle {
+    margin-bottom: 1rem;
+  }
+
+  .list {
+    gap: 0.75rem;
   }
 
   .cardHeader {
     flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .cardTitle {
+    font-size: 0.95rem;
+  }
+
+  .cardSubtitle {
+    font-size: 0.85rem;
   }
 
   .body {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .section {
+    padding: 0.75rem;
+  }
+
+  .sectionTitle {
+    font-size: 0.9rem;
   }
 
   .infos {
     grid-template-columns: 1fr;
     gap: 0.15rem;
+    font-size: 0.875rem;
   }
 
   .infos dt {
     margin-top: 0.4rem;
+  }
+
+  .table {
+    font-size: 0.8rem;
+  }
+
+  .downloadButton {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
   }
 }

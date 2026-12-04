@@ -46,13 +46,6 @@ export default function Contact() {
               </p>
             </div>
 
-            <div className={styles.contactCard}>
-              <div className={styles.cardIconWrapper}>
-                <MapPin className={styles.cardIcon} />
-              </div>
-              <h3 className={styles.cardTitle}>Adresse</h3>
-              <p className={styles.cardText}>À compléter</p>
-            </div>
           </div>
         </section>
       </div>

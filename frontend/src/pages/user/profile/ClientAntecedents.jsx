@@ -92,10 +92,10 @@ export default function ClientAntecedents() {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
-      <div className="flex justify-between items-center mb-6">
+    <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-4 sm:mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
         <div>
-          <h2 className="text-xl font-semibold text-gray-800">Antécédents médicaux</h2>
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Antécédents médicaux</h2>
           <p className="text-sm text-gray-600 mt-1">
             Sélectionnez les options qui vous concernent
           </p>

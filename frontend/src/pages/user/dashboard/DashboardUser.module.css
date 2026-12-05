@@ -6,6 +6,8 @@
 
 /* Navbar */
 .navbar {
+  position: relative;
+  z-index: 50;
   background-color: #2563eb;
   color: white;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -21,7 +23,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 4rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  min-height: 4rem;
+  padding: 0.5rem 0;
 }
 
 .logo {
@@ -33,6 +38,37 @@
 .logoTitle {
   font-size: 1.25rem;
   font-weight: bold;
+}
+
+/* Bouton hamburger (visible en mobile uniquement) */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+.hamburgerLine {
+  width: 1.5rem;
+  height: 2px;
+  background-color: white;
+  border-radius: 1px;
+  transition: all 0.3s ease;
+}
+
+.hamburger.active .hamburgerLine:nth-child(1) {
+  transform: translateY(0.26rem) rotate(45deg);
+}
+
+.hamburger.active .hamburgerLine:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.active .hamburgerLine:nth-child(3) {
+  transform: translateY(-0.26rem) rotate(-45deg);
 }
 
 /* Navigation links */
@@ -271,24 +307,115 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+  .navbarContent {
+    gap: 0;
+  }
+
+  .hamburger {
+    display: flex;
+    order: 2;
+  }
+
+  .userSection {
+    order: 1;
+    margin-left: auto;
+    gap: 0.5rem;
+  }
+
+  .userGreeting {
+    display: none;
+  }
+
+  .logoutButton {
+    padding: 0.5rem;
+  }
+
+  .logoutButton span {
+    display: none;
+  }
+
   .navLinks {
-    gap: 1rem;
-    font-size: 0.875rem;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-height: 0;
+    overflow: hidden;
+    background-color: #1d4ed8;
+    transition: max-height 0.3s ease;
+  }
+
+  .navLinks.menuOpen {
+    max-height: 500px;
+  }
+
+  .navLink {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .navLink:last-child {
+    border-bottom: none;
+  }
+
+  .main {
+    padding: 1rem 0.5rem;
+  }
+
+  .dashboard {
+    padding: 1rem;
   }
 
   .dashboardTitle {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
   }
 
   .cardsGrid {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .card {
+    padding: 0.75rem;
+  }
+
+  .cardTitle {
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .cardText {
+    font-size: 0.8125rem;
+  }
+
+  .appointmentDate,
+  .appointmentDoctor {
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .actionsSection {
+    padding-top: 0.75rem;
+  }
+
+  .actionTitle {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
   }
 
   .actionsContainer {
     flex-direction: column;
+    gap: 0.5rem;
   }
 
   .actionButton {
     width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
   }
 }

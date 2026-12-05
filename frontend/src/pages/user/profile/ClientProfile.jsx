@@ -168,11 +168,11 @@ export default function ClientProfile() {
   return (
     <>
       <UserNavbar />
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 py-12 px-4">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 py-6 sm:py-12 px-3 sm:px-4">
         <div className="max-w-2xl mx-auto">
           {/* Page Title */}
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-800">Mon Profil</h1>
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-2xl sm:text-4xl font-bold text-gray-800">Mon Profil</h1>
             <p className="text-gray-600 mt-2">
               Gérez vos informations personnelles et votre sécurité
             </p>
@@ -198,12 +198,12 @@ export default function ClientProfile() {
           {profile && (
             <>
               {/* Client ID Section */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 border-l-4 border-blue-500">
+              <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-4 sm:mb-6 border-l-4 border-blue-500">
                 <h2 className="text-lg font-semibold text-gray-800 mb-4">Identifiant Client</h2>
-                <div className="flex items-center space-x-4 bg-blue-50 p-4 rounded-lg">
+                <div className="flex flex-wrap items-center gap-3 bg-blue-50 p-3 sm:p-4 rounded-lg">
                   <div className="flex-1">
                     <p className="text-sm text-gray-600 mb-1">Votre numéro client unique</p>
-                    <p className="text-2xl font-mono font-bold text-blue-600">
+                    <p className="text-xl sm:text-2xl font-mono font-bold text-blue-600 break-all">
                       {profile.client_id}
                     </p>
                   </div>
@@ -227,9 +227,9 @@ export default function ClientProfile() {
               </div>
 
               {/* Profile Information Section */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-xl font-semibold text-gray-800">Informations Personnelles</h2>
+              <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-4 sm:mb-6">
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
+                  <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Informations Personnelles</h2>
                   <button
                     onClick={() => setEditMode(!editMode)}
                     className={`px-4 py-2 rounded-lg transition ${editMode
@@ -328,10 +328,10 @@ export default function ClientProfile() {
               <ClientAntecedents />
 
               {/* Change Password Section */}
-              <div className="bg-white rounded-2xl shadow-lg p-6">
-                <div className="flex justify-between items-center mb-6">
+              <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6">
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-4 sm:mb-6">
                   <div>
-                    <h2 className="text-xl font-semibold text-gray-800">Sécurité</h2>
+                    <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Sécurité</h2>
                     <p className="text-sm text-gray-600 mt-1">
                       Changez votre mot de passe pour sécuriser votre compte
                     </p>
